@@ -5,6 +5,8 @@
  * Auto-discovered by the framework via import.meta.glob.
  */
 
+import { parseCookie } from '../shared/cookie'
+
 const COOKIE_NAME = 'XSRF-TOKEN'
 const HEADER_NAME = 'X-CSRF-Token'
 
@@ -17,8 +19,8 @@ function getMetaToken(): string | undefined {
 
 function getCookieToken(): string | undefined {
   if (typeof document === 'undefined') return undefined
-  const match = document.cookie.split('; ').find(c => c.startsWith(`${COOKIE_NAME}=`))
-  return match ? match.slice(COOKIE_NAME.length + 1) : undefined
+  // Parse robusto (aceita ';' sem espaço, trim, decode seguro).
+  return parseCookie(document.cookie, COOKIE_NAME)
 }
 
 /** Lê o token CSRF: cookie primeiro, depois o <meta> injetado pelo SSR. */

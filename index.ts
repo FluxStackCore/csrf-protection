@@ -7,30 +7,28 @@ import type { Plugin, PluginContext, ValidationContext } from '@fluxstack/plugin
 
 import { Elysia, t } from 'elysia'
 import { CsrfService } from './server/CsrfService'
-import { csrfConfig } from './config'
+import { csrfConfig, isProductionEnv } from './config'
+import { parseCookie } from './shared/cookie'
+import { buildClientHookCode, isExcludedPath, resolveSigningSecret } from './server/helpers'
+import pkg from './package.json'
 
 // Resolved config values with fallbacks
 const COOKIE_NAME = csrfConfig.cookieName ?? 'XSRF-TOKEN'
 const HEADER_NAME = (csrfConfig.headerName ?? 'X-CSRF-Token').toLowerCase()
 const TOKEN_LENGTH = csrfConfig.tokenLength ?? 32
 const SAFE_METHODS = csrfConfig.safeMethods ?? ['GET', 'HEAD', 'OPTIONS']
-const EXCLUDE_PATHS = csrfConfig.excludePaths ?? ['/api/health', '/api/auth/info', '/swagger']
+const EXCLUDE_PATHS = csrfConfig.excludePaths ?? ['/api/health', '/api/auth/info', '/swagger', '/api/live/sse/send', '/api/live/http/send', '/api/live/http/close']
 const SAME_SITE = csrfConfig.sameSite ?? 'strict'
 const SECURE = csrfConfig.secure ?? false
 const COOKIE_PATH = csrfConfig.path ?? '/'
+const SIGNED = csrfConfig.signed ?? false
 
 let csrfService: CsrfService
 
-/** Parse a specific cookie value from the Cookie header string. */
-function parseCookie(cookieHeader: string | undefined, name: string): string | undefined {
-  if (!cookieHeader) return undefined
-  const match = cookieHeader.split('; ').find(c => c.startsWith(`${name}=`))
-  return match ? match.slice(name.length + 1) : undefined
-}
 
 export const csrfProtectionPlugin: Plugin = {
   name: 'csrf-protection',
-  version: '1.0.0',
+  version: pkg.version, // fonte única: package.json
   description: 'CSRF protection using the Double-Submit Cookie pattern',
   author: 'FluxStack Team',
   priority: 90,
@@ -44,7 +42,14 @@ export const csrfProtectionPlugin: Plugin = {
       return
     }
 
-    csrfService = new CsrfService({ tokenLength: TOKEN_LENGTH })
+    // Modo assinado (opt-in): em produção sem secret lança erro claro aqui no setup.
+    const secret = resolveSigningSecret({
+      signed: SIGNED,
+      secret: csrfConfig.secret,
+      isProduction: isProductionEnv,
+      logger: context.logger,
+    })
+    csrfService = new CsrfService({ tokenLength: TOKEN_LENGTH, secret })
 
     ;(global as Record<string, unknown>).csrfService = csrfService
 
@@ -54,50 +59,14 @@ export const csrfProtectionPlugin: Plugin = {
     ;((global as Record<string, unknown>).__fluxstackPlugins as Array<Record<string, string>>).push({
       name: 'CSRF Protection',
       status: 'Active',
-      details: `cookie=${COOKIE_NAME} header=${HEADER_NAME}`,
+      details: `cookie=${COOKIE_NAME} header=${HEADER_NAME}${SIGNED ? ' signed' : ''}`,
     })
 
     // Register client-side hook to auto-inject CSRF token on every Eden request
     const clientHooks = (context as any).clientHooks as { register(hook: string, code: string): void } | undefined
     if (clientHooks) {
-      clientHooks.register('onEdenInit', `
-        // CSRF Protection: auto-inject token header on state-changing requests
-        (async function() {
-          var COOKIE_NAME = '${COOKIE_NAME}';
-          var HEADER_NAME = '${HEADER_NAME}';
-
-          function getMetaToken() {
-            var m = document.querySelector('meta[name="csrf-token"]');
-            return m ? m.getAttribute('content') : null;
-          }
-          function getCsrfToken() {
-            var match = document.cookie.split('; ').find(function(c) { return c.startsWith(COOKIE_NAME + '='); });
-            if (match) return match.slice(COOKIE_NAME.length + 1);
-            // Fallback: token injetado pelo SSR no <meta> (zero round-trip).
-            return getMetaToken();
-          }
-
-          // Só busca um token se não houver nem no cookie nem no <meta> do SSR.
-          if (!getCsrfToken()) {
-            try { await fetch('/api/__csrf', { credentials: 'include' }); } catch(e) {}
-          }
-
-          // Patch global fetch to auto-add CSRF header on POST/PUT/DELETE
-          var originalFetch = window.fetch;
-          window.fetch = function(input, init) {
-            var method = (init && init.method || 'GET').toUpperCase();
-            if (method !== 'GET' && method !== 'HEAD' && method !== 'OPTIONS') {
-              var token = getCsrfToken();
-              if (token) {
-                init = init || {};
-                init.headers = new Headers(init.headers || {});
-                init.headers.set(HEADER_NAME, token);
-              }
-            }
-            return originalFetch.call(this, input, init);
-          };
-        })();
-      `)
+      // Valores de config vão escapados (JSON.stringify) e o patch só atua em same-origin.
+      clientHooks.register('onEdenInit', buildClientHookCode(COOKIE_NAME, HEADER_NAME))
       context.logger.info('CSRF client hook registered — fetch will auto-inject token')
     }
 
@@ -113,7 +82,9 @@ export const csrfProtectionPlugin: Plugin = {
 
       const existing = cookie[COOKIE_NAME]?.value as string | undefined
 
-      if (existing) {
+      // Só reaproveita o cookie existente se tiver o formato gerado pelo serviço
+      // (e HMAC válido no modo assinado). Caso contrário, emite um novo.
+      if (existing && csrfService.isValidFormat(existing)) {
         return { token: existing }
       }
 
@@ -148,12 +119,12 @@ export const csrfProtectionPlugin: Plugin = {
     if (SAFE_METHODS.includes(method)) return
 
     // Skip excluded paths
-    if (EXCLUDE_PATHS.some(p => context.path.startsWith(p))) return
+    if (isExcludedPath(context.path, EXCLUDE_PATHS)) return
 
     // Extract tokens
     const cookieHeader = context.headers['cookie']
     const cookieToken = parseCookie(cookieHeader, COOKIE_NAME)
-    const headerToken = context.headers[HEADER_NAME.toLowerCase()]
+    const headerToken = context.headers[HEADER_NAME]
 
     // Validate
     if (!cookieToken || !headerToken) {
