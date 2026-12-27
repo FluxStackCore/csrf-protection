@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.3.0 — 2026-09-26
+## 1.3.0 — 2026-12-27
 
 ### Adicionado
 - `/api/live/sse/send`, `/api/live/http/send` e `/api/live/http/close` nos paths excluídos por
@@ -24,6 +24,9 @@
 - Parse de cookie robusto (`split(';')` + `trim`, `decodeURIComponent` seguro) no server,
   no hook gerado e em `client/init.ts`.
 - `version` do plugin agora é lido do `package.json` (antes estava fixo em `1.0.0`).
+
+- Fora do Bun, as entradas do pacote apontam para o JavaScript de `dist/`. Antes apontavam para
+  TypeScript, que o Node recusa dentro de `node_modules`.
 
 ### Outros
 - Novo `CsrfService.isValidFormat(token)` e getter `signed`.

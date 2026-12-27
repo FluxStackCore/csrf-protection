@@ -9,22 +9,22 @@
     ".": {
       "bun": "./index.ts",
       "types": "./index.ts",
-      "default": "./index.ts"
+      "default": "./dist/index.js"
     },
     "./client": {
       "bun": "./client/init.ts",
       "types": "./client/init.ts",
-      "default": "./client/init.ts"
+      "default": "./dist/client/init.js"
     },
     "./server": {
       "bun": "./server/CsrfService.ts",
       "types": "./server/CsrfService.ts",
-      "default": "./server/CsrfService.ts"
+      "default": "./dist/server/CsrfService.js"
     },
     "./config": {
       "bun": "./config/index.ts",
       "types": "./config/index.ts",
-      "default": "./config/index.ts"
+      "default": "./dist/config/index.js"
     }
   },
   "files": ["dist", "*.ts", "client", "server", "config", "shared", "README.md", "CHANGELOG.md"],
