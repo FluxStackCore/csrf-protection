@@ -100,9 +100,9 @@ export const csrfProtectionPlugin: Plugin = {
       return { token }
     }, {
       detail: {
-        summary: 'Get CSRF Token',
-        description: 'Returns a CSRF token and sets the XSRF-TOKEN cookie. The client should read the cookie and send its value as the X-CSRF-Token header on state-changing requests.',
-        tags: ['Security', 'CSRF'],
+        summary: 'Obter o token CSRF',
+        description: 'Devolve o token e grava o cookie `XSRF-TOKEN`. Repita o valor no header `X-CSRF-Token` em todo pedido que grava (POST, PUT, PATCH, DELETE).',
+        tags: ['Security'],
       },
       response: t.Object({
         token: t.String(),

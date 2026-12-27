@@ -21,6 +21,7 @@
   setup falha com erro claro; em dev é usado um secret efêmero com aviso no log.
 
 ### Correções
+- `GET /api/__csrf` aparece uma vez só no Swagger, com descrição em português.
 - Parse de cookie robusto (`split(';')` + `trim`, `decodeURIComponent` seguro) no server,
   no hook gerado e em `client/init.ts`.
 - `version` do plugin agora é lido do `package.json` (antes estava fixo em `1.0.0`).
