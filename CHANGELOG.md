@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.3.2
+
+### Corrigido
+- O pacote traz tipos gerados (`.d.ts`). Antes o `tsc` lia o código-fonte e falhava com `moduleResolution: nodenext`.
+- `npm pack` sempre monta `dist/` antes de empacotar.
+
 ## 1.3.0 — 2026-12-27
 
 ### Adicionado

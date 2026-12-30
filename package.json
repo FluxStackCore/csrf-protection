@@ -3,36 +3,37 @@
   "version": "1.3.1",
   "description": "CSRF protection using the Double-Submit Cookie pattern",
   "type": "module",
-  "main": "index.ts",
-  "types": "index.ts",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
   "exports": {
     ".": {
+      "types": "./dist/index.d.ts",
       "bun": "./index.ts",
-      "types": "./index.ts",
       "default": "./dist/index.js"
     },
     "./client": {
+      "types": "./dist/client/init.d.ts",
       "bun": "./client/init.ts",
-      "types": "./client/init.ts",
       "default": "./dist/client/init.js"
     },
     "./server": {
+      "types": "./dist/server/CsrfService.d.ts",
       "bun": "./server/CsrfService.ts",
-      "types": "./server/CsrfService.ts",
       "default": "./dist/server/CsrfService.js"
     },
     "./config": {
+      "types": "./dist/config/index.d.ts",
       "bun": "./config/index.ts",
-      "types": "./config/index.ts",
       "default": "./dist/config/index.js"
     }
   },
   "files": ["dist", "*.ts", "client", "server", "config", "shared", "README.md", "CHANGELOG.md"],
   "scripts": {
     "build": "tsup",
+    "pretest": "bun run build",
     "test": "bun test",
     "typecheck": "tsc -p tsconfig.json --noEmit",
-    "prepublishOnly": "bun run build"
+    "prepack": "bun run build"
   },
   "keywords": [
     "fluxstack",
