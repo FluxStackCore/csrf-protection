@@ -71,7 +71,7 @@ Com `CSRF_SIGNED=true`, o token passa a ser `random.hmac_sha256(secret, random)`
 
 - Em produção sem `CSRF_SECRET`, o plugin não sobe.
 - Em desenvolvimento sem `CSRF_SECRET`, ele usa um segredo temporário e avisa. Os tokens perdem a validade a cada reinício e não valem em outra instância.
-- O modo é opcional porque tokens gerados fora do plugin são recusados. É o caso da página renderizada pelo FluxStack, em `app/client/src/framework/csrf.ts`, que usa `randomBytes(32).toString('hex')`. Ao ligar, gere o token ali com `globalThis.csrfService.generateToken()`.
+- Tokens gerados fora do plugin são recusados. As páginas do FluxStack 1.24 já usam o token assinado do plugin; em versões anteriores, ligar este modo recusa os envios feitos a partir da página.
 
 ## Desenvolvimento
 
