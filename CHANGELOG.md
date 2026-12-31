@@ -2,6 +2,9 @@
 
 ## 1.3.2
 
+### Mudou
+- O `message` dos erros 400 está em português: "Falta o token CSRF: peça um em GET /api/__csrf e mande no header X-CSRF-Token" e "Token CSRF inválido: peça outro em GET /api/__csrf". Os códigos `CSRF_TOKEN_MISSING` e `CSRF_TOKEN_INVALID` não mudaram: compare por eles, não pelo texto.
+
 ### Corrigido
 - O servidor aceita o token também no header `X-XSRF-TOKEN`. O axios lê o cookie `XSRF-TOKEN` e manda esse header sozinho; antes, todo `axios.post` recebia 400 `CSRF_TOKEN_MISSING`. A comparação com o cookie é a mesma.
 - O pacote traz tipos gerados (`.d.ts`). Antes o `tsc` lia o código-fonte e falhava com `moduleResolution: nodenext`.

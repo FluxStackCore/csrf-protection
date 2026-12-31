@@ -40,7 +40,7 @@ export const csrfProtectionPlugin: Plugin = {
 
   setup: async (context: PluginContext) => {
     if (!csrfConfig.enabled) {
-      context.logger.info('CSRF protection disabled by configuration')
+      context.logger.info('Proteção CSRF desligada pela configuração')
       return
     }
 
@@ -69,7 +69,7 @@ export const csrfProtectionPlugin: Plugin = {
     if (clientHooks) {
       // Valores de config vão escapados (JSON.stringify) e o patch só atua em same-origin.
       clientHooks.register('onEdenInit', buildClientHookCode(COOKIE_NAME, HEADER_NAME))
-      context.logger.info('CSRF client hook registered — fetch will auto-inject token')
+      context.logger.info('CSRF: o fetch do navegador manda o token sozinho')
     }
 
   },
@@ -133,7 +133,7 @@ export const csrfProtectionPlugin: Plugin = {
       context.isValid = false
       context.errors.push({
         field: 'csrf',
-        message: 'CSRF token missing',
+        message: `Falta o token CSRF: peça um em GET /api/__csrf e mande no header ${csrfConfig.headerName ?? 'X-CSRF-Token'}`,
         code: 'CSRF_TOKEN_MISSING',
       })
       return
@@ -143,7 +143,7 @@ export const csrfProtectionPlugin: Plugin = {
       context.isValid = false
       context.errors.push({
         field: 'csrf',
-        message: 'CSRF token invalid',
+        message: 'Token CSRF inválido: peça outro em GET /api/__csrf',
         code: 'CSRF_TOKEN_INVALID',
       })
     }
