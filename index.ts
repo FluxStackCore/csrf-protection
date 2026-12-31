@@ -64,7 +64,7 @@ export const csrfProtectionPlugin: Plugin = {
       details: `cookie=${COOKIE_NAME} header=${HEADER_NAME}${SIGNED ? ' signed' : ''}`,
     })
 
-    // Register client-side hook to auto-inject CSRF token on every Eden request
+    // Só para o FluxStack 1.25 e anteriores: a partir do 1.26 o framework traz esse código e ignora este registro.
     const clientHooks = (context as any).clientHooks as { register(hook: string, code: string): void } | undefined
     if (clientHooks) {
       // Valores de config vão escapados (JSON.stringify) e o patch só atua em same-origin.
