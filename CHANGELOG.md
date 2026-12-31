@@ -1,13 +1,9 @@
 # Changelog
 
-## Não lançado
-
-### Corrigido
-- O servidor aceita o token também no header `X-XSRF-TOKEN`. O axios lê o cookie `XSRF-TOKEN` e manda esse header sozinho; antes, todo `axios.post` recebia 400 `CSRF_TOKEN_MISSING`. A comparação com o cookie é a mesma.
-
 ## 1.3.2
 
 ### Corrigido
+- O servidor aceita o token também no header `X-XSRF-TOKEN`. O axios lê o cookie `XSRF-TOKEN` e manda esse header sozinho; antes, todo `axios.post` recebia 400 `CSRF_TOKEN_MISSING`. A comparação com o cookie é a mesma.
 - O pacote traz tipos gerados (`.d.ts`). Antes o `tsc` lia o código-fonte e falhava com `moduleResolution: nodenext`.
 - `npm pack` sempre monta `dist/` antes de empacotar.
 - Pede `@fluxstack/config` 1.1 ou mais novo: os tipos gerados usam os dele.
