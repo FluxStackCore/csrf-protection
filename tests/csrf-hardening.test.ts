@@ -328,6 +328,30 @@ describe('plugin csrf-protection', () => {
     expect((await validate('/swagger/json')).isValid).toBe(true)
   })
 
+  // O axios lê o cookie XSRF-TOKEN e manda X-XSRF-TOKEN sem configuração nenhuma.
+  test('aceita o header X-XSRF-TOKEN, que o axios manda sozinho', async () => {
+    const tok = 'ef'.repeat(32)
+    const ctx = await validate('/api/users', { cookie: `XSRF-TOKEN=${tok}`, 'x-xsrf-token': tok })
+    expect(ctx.errors).toEqual([])
+    expect(ctx.isValid).toBe(true)
+  })
+
+  test('X-XSRF-TOKEN diferente do cookie continua recusado', async () => {
+    const ctx = await validate('/api/users', { cookie: `XSRF-TOKEN=${'ef'.repeat(32)}`, 'x-xsrf-token': 'ab'.repeat(32) })
+    expect(ctx.errors.map((e: { code: string }) => e.code)).toEqual(['CSRF_TOKEN_INVALID'])
+  })
+
+  test('pedido de outro site (cookie sem header) continua recusado', async () => {
+    const ctx = await validate('/api/users', { cookie: `XSRF-TOKEN=${'ef'.repeat(32)}` })
+    expect(ctx.errors.map((e: { code: string }) => e.code)).toEqual(['CSRF_TOKEN_MISSING'])
+  })
+
+  test('com os dois headers, vale o configurado', async () => {
+    const tok = 'ef'.repeat(32)
+    const ctx = await validate('/api/users', { cookie: `XSRF-TOKEN=${tok}`, 'x-csrf-token': 'ab'.repeat(32), 'x-xsrf-token': tok })
+    expect(ctx.isValid).toBe(false)
+  })
+
   test('cookie sem espaço após ";" é validado corretamente', async () => {
     const tok = 'cd'.repeat(32)
     const ctx = await validate('/api/users', { cookie: `a=1;XSRF-TOKEN=${tok}`, 'x-csrf-token': tok })

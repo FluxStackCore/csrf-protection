@@ -35,6 +35,8 @@ As telas não mudam: o plugin acrescenta o token aos `fetch` sozinho.
 2. No navegador, o plugin acrescenta o header `X-CSRF-Token` aos pedidos `POST`, `PUT`, `PATCH` e `DELETE` **para o mesmo site**, nunca para outros. O token vem do cookie ou do `<meta name="csrf-token">` que a página renderizada no servidor já traz.
 3. O servidor compara cookie e header, em tempo constante. Se um faltar, a resposta é `CSRF_TOKEN_MISSING`; se forem diferentes, `CSRF_TOKEN_INVALID`. Um site estranho não consegue ler o cookie, então não consegue montar o header.
 
+O servidor aceita também o header `X-XSRF-TOKEN`: o **axios** e o `HttpClient` do Angular leem o cookie `XSRF-TOKEN` e o mandam sozinhos, sem configuração.
+
 Para montar pedidos à mão, use os helpers do navegador:
 
 ```ts

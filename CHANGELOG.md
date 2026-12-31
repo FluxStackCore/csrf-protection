@@ -1,5 +1,10 @@
 # Changelog
 
+## Não lançado
+
+### Corrigido
+- O servidor aceita o token também no header `X-XSRF-TOKEN`. O axios lê o cookie `XSRF-TOKEN` e manda esse header sozinho; antes, todo `axios.post` recebia 400 `CSRF_TOKEN_MISSING`. A comparação com o cookie é a mesma.
+
 ## 1.3.2
 
 ### Corrigido

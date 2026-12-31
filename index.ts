@@ -15,6 +15,8 @@ import pkg from './package.json'
 // Resolved config values with fallbacks
 const COOKIE_NAME = csrfConfig.cookieName ?? 'XSRF-TOKEN'
 const HEADER_NAME = (csrfConfig.headerName ?? 'X-CSRF-Token').toLowerCase()
+// O axios e o HttpClient do Angular leem o cookie `XSRF-TOKEN` e mandam este header sozinhos.
+const XSRF_HEADER_NAME = 'x-xsrf-token'
 const TOKEN_LENGTH = csrfConfig.tokenLength ?? 32
 const SAFE_METHODS = csrfConfig.safeMethods ?? ['GET', 'HEAD', 'OPTIONS']
 const EXCLUDE_PATHS = csrfConfig.excludePaths ?? ['/api/health', '/api/auth/info', '/swagger', '/api/live/sse/send', '/api/live/http/send', '/api/live/http/close']
@@ -101,7 +103,7 @@ export const csrfProtectionPlugin: Plugin = {
     }, {
       detail: {
         summary: 'Obter o token CSRF',
-        description: 'Devolve o token e grava o cookie `XSRF-TOKEN`. Repita o valor no header `X-CSRF-Token` em todo pedido que grava (POST, PUT, PATCH, DELETE).',
+        description: 'Devolve o token e grava o cookie `XSRF-TOKEN`. Repita o valor no header `X-CSRF-Token` (ou `X-XSRF-TOKEN`, que o axios já manda) em todo pedido que grava (POST, PUT, PATCH, DELETE).',
         tags: ['Security'],
       },
       response: t.Object({
@@ -124,7 +126,7 @@ export const csrfProtectionPlugin: Plugin = {
     // Extract tokens
     const cookieHeader = context.headers['cookie']
     const cookieToken = parseCookie(cookieHeader, COOKIE_NAME)
-    const headerToken = context.headers[HEADER_NAME]
+    const headerToken = context.headers[HEADER_NAME] ?? context.headers[XSRF_HEADER_NAME]
 
     // Validate
     if (!cookieToken || !headerToken) {
